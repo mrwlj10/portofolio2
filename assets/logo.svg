@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 288.001 443.355">
+  <defs>
+    <style>
+      .cls-1{fill:url(#linear-gradient-1);stroke:#33312e;stroke-opacity:0;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <linearGradient id="linear-gradient-1" x1="-70.433" y1="226.439" x2="362.401" y2="226.439" gradientUnits="userSpaceOnUse">
+      <stop offset="0.0609" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.4367" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <title>my logo.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="Path-2-14" d="M247.789 286.72 C161.516 350.969 102.914 257.3 89.256 242.397 C111.644 306.953 192.431 372.221 287.35 268.039 C287.05 349.499 287.806 377.525 287.351 422.91 C260.559 445.408 64.716 478.38 10.854 332.997 C-16.934 244.942 51.676 175.925 129.809 239.932 C193.884 284.255 220.298 266.077 229.002 238.879 C265.197 118.832 23.576 208.555 4.832 201.645 C4.832 150.624 4.244 105.9 4.832 10.29 C34.826 9.708 150.626 9.996 287.35 10.29 C287.35 58.662 287.351 108.76 287.35 142.115 C229.282 52.438 119.496 27.465 85.463 54.32 C48.924 86.556 74.732 133.13 115.143 125.151 C134.436 121.842 158.526 109.381 191.619 103.646 C267.77 88.984 328.432 214.062 247.789 286.72 Z" class="cls-1"/>
+  </g>
+</svg>
