@@ -243,133 +243,50 @@
   }
 
   /* -------------------------------------------------------------------------
-     Framework modal (shared by all modes)
+     The system: stage tabs (shared by all modes)
   ------------------------------------------------------------------------- */
-  var modal = $('#modal');
-  var panel = $('#modalPanel');
-  var lastCard = null;
-
-  function modalContent(card) {
-    var d = $('.fw-card__detail', card);
-    $('#modalTitle').textContent = $('.fw-card__name', card).textContent;
-    $('#modalAr').textContent = $('.fw-card__ar', card).textContent;
-    var src = $('.src', d);
-    var srcEl = $('#modalSrc');
-    srcEl.textContent = '';
-    if (src) {
-      var t = src.textContent.replace(/\.$/, '');
-      var i = t.indexOf(':');
-      if (i > -1) {
-        srcEl.appendChild(doc.createTextNode(t.slice(0, i + 1) + ' '));
-        var bdi = doc.createElement('bdi'); bdi.setAttribute('dir', 'ltr'); bdi.textContent = t.slice(i + 1).trim();
-        srcEl.appendChild(bdi);
-      } else srcEl.textContent = t;
+  var sysST = null;
+  var sysSetStage = function () {};
+  (function initSystem() {
+    var nodes = $$('.sys__node');
+    var panels = $$('.sys__panel');
+    var fill = $('.sys__fill');
+    if (!nodes.length) return;
+    var cur = -1;
+    function setStage(i) {
+      if (i === cur) return;
+      cur = i;
+      nodes.forEach(function (n, k) {
+        var on = k === i;
+        n.classList.toggle('is-on', on);
+        n.classList.toggle('is-done', k < i);
+        n.setAttribute('aria-selected', on ? 'true' : 'false');
+        n.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); });
+      if (fill) fill.style.transform = 'scaleX(' + (i / (nodes.length - 1)) + ')';
     }
-    var cols = $('#modalCols');
-    cols.innerHTML = '';
-    var lead = $('.lead', d), list = $('ul', d), apply = $('.apply', d);
-    function block(title, node) {
-      var wrap = doc.createElement('div');
-      var h = doc.createElement('h4'); h.textContent = title;
-      wrap.appendChild(h); wrap.appendChild(node.cloneNode(true));
-      cols.appendChild(wrap);
-    }
-    if (lead) block('When I use it', lead);
-    if (list) block('What comes out of it', list);
-    if (apply) block('In practice', apply);
-  }
-
-  function openModal(card) {
-    if (!modal) return;
-    lastCard = card;
-    modalContent(card);
-    var inner = $('.fw-card__in', card);
-    var r = inner.getBoundingClientRect();
-    var W = root.clientWidth, H = window.innerHeight;
-    var from = 'inset(' + r.top + 'px ' + (W - r.right) + 'px ' + (H - r.bottom) + 'px ' + r.left + 'px round 34px)';
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    root.classList.add('modal-open');
-    panel.scrollTop = 0;
-    gsap.set(panel, { clipPath: from });
-    gsap.set('.modal__scrim', { opacity: 0 });
-    gsap.to('.modal__scrim', { opacity: 1, duration: reduce ? 0 : 0.5 });
-    gsap.to(panel, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: reduce ? 0 : 1.0, ease: 'power4.inOut' });
-    if (!reduce) {
-      gsap.fromTo('.modal__title .latin, .modal__title p, .modal__cols > div, .modal__close',
-        { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power3.out', delay: 0.45 });
-    }
-    setTimeout(function () { var c = $('#modalClose'); if (c) c.focus(); }, 300);
-  }
-
-  function closeModal() {
-    if (!modal || !modal.classList.contains('is-open')) return;
-    var inner = lastCard ? $('.fw-card__in', lastCard) : null;
-    var to = 'inset(0px 0px 0px 0px round 0px)';
-    if (inner) {
-      var r = inner.getBoundingClientRect();
-      var W = root.clientWidth, H = window.innerHeight;
-      to = 'inset(' + Math.max(0, r.top) + 'px ' + Math.max(0, W - r.right) + 'px ' + Math.max(0, H - r.bottom) + 'px ' + Math.max(0, r.left) + 'px round 34px)';
-    }
-    gsap.to(panel, {
-      clipPath: to, duration: reduce ? 0 : 0.8, ease: 'power4.inOut',
-      onComplete: function () {
-        modal.classList.remove('is-open');
-        modal.setAttribute('aria-hidden', 'true');
-        root.classList.remove('modal-open');
-        if (lastCard) { var f = $('.fw-card__in', lastCard); if (f) f.focus({ preventScroll: true }); }
+    sysSetStage = setStage;
+    function choose(i, focus) {
+      if (sysST) {
+        var y = sysST.start + (i + 0.5) / nodes.length * (sysST.end - sysST.start);
+        window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
       }
-    });
-    gsap.to('.modal__scrim', { opacity: 0, duration: reduce ? 0 : 0.6 });
-  }
-
-  $$('.fw-card').forEach(function (card) {
-    var inner = $('.fw-card__in', card);
-    inner.addEventListener('click', function () { openModal(card); });
-    inner.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(card); }
-    });
-  });
-  var closeBtn = $('#modalClose');
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  var scrim = $('.modal__scrim');
-  if (scrim) scrim.addEventListener('click', closeModal);
-  doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-
-  /* -------------------------------------------------------------------------
-     Approach tabs (shared)
-  ------------------------------------------------------------------------- */
-  (function initTabs() {
-    var tabs = $$('.appr__tab');
-    var panels = $$('.appr__panel');
-    if (!tabs.length) return;
-    function select(i, focus) {
-      tabs.forEach(function (t, k) {
-        var on = k === i;
-        t.classList.toggle('is-on', on);
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-      });
-      panels.forEach(function (p, k) {
-        var on = k === i;
-        if (on === p.classList.contains('is-on')) return;
-        p.classList.toggle('is-on', on);
-        if (on && !reduce) gsap.fromTo(p, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
-        else if (on) p.style.opacity = '';
-      });
-      if (focus) tabs[i].focus();
+      setStage(i);
+      if (focus) nodes[i].focus();
     }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { select(i); });
-      t.addEventListener('keydown', function (e) {
-        var n = tabs.length, k = null;
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') k = (i + 1) % n;
-        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') k = (i - 1 + n) % n;
+    nodes.forEach(function (n, i) {
+      n.addEventListener('click', function () { choose(i, false); });
+      n.addEventListener('keydown', function (e) {
+        var k = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') k = (i + 1) % nodes.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') k = (i - 1 + nodes.length) % nodes.length;
         else if (e.key === 'Home') k = 0;
-        else if (e.key === 'End') k = n - 1;
-        if (k !== null) { e.preventDefault(); select(k, true); }
+        else if (e.key === 'End') k = nodes.length - 1;
+        if (k !== null) { e.preventDefault(); choose(k, true); }
       });
     });
+    setStage(0);
   })();
 
   /* -------------------------------------------------------------------------
@@ -426,50 +343,13 @@
       gsap.to('.stat', { opacity: 1, y: 0, stagger: 0.15, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.stats', start: 'top 88%', once: true, onEnter: function () { statNums.forEach(countUp); } } });
     }
 
-    /* ---------- frameworks ---------- */
-    var track = $('#fwTrack');
-    var fwPin = $('.fw__pin');
-    var cards = $$('.fw-card');
-    if (pinned && track && fwPin) {
-      var dist = function () { return Math.max(0, track.offsetWidth - fwPin.clientWidth); };
-      var vw = function () { return fwPin.clientWidth; };
-      var lastX = 0;
-      var fx = function () {
-        var cx = vw() / 2;
-        var reads = cards.map(function (c) {
-          var r = c.getBoundingClientRect();
-          return (r.left + r.width / 2 - cx) / vw();
-        });
-        cards.forEach(function (c, i) {
-          var d = reads[i];
-          var s = 1 - Math.min(0.14, Math.abs(d) * 0.2);
-          gsap.set(c, { scale: s, rotationY: gsap.utils.clamp(-16, 16, d * 20), transformPerspective: 1400, opacity: 1 - Math.min(0.28, Math.abs(d) * 0.22) });
-        });
-      };
-      gsap.to(track, {
-        x: function () { return -dist(); }, ease: 'none',
-        scrollTrigger: {
-          trigger: fwPin, start: 'top top', end: function () { return '+=' + dist(); },
-          pin: true, scrub: 0.8, invalidateOnRefresh: true,
-          onUpdate: fx, onRefresh: fx
-        }
-      });
-    }
-
-    /* card tilt (pointer devices) */
-    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      cards.forEach(function (c) {
-        var inner = $('.fw-card__in', c);
-        inner.addEventListener('pointermove', function (e) {
-          var r = inner.getBoundingClientRect();
-          var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-          inner.style.setProperty('--mx', (px * 100) + '%');
-          inner.style.setProperty('--my', (py * 100) + '%');
-          gsap.to(inner, { rotationX: (0.5 - py) * 9, rotationY: (px - 0.5) * 11, transformPerspective: 1000, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
-        });
-        inner.addEventListener('pointerleave', function () {
-          gsap.to(inner, { rotationX: 0, rotationY: 0, duration: 0.8, ease: 'power3.out', overwrite: 'auto' });
-        });
+    /* ---------- the system: pinned, scroll steps through the stages ---------- */
+    if (pinned && $('.sys__pin')) {
+      var nStages = $$('.sys__node').length;
+      sysST = ScrollTrigger.create({
+        trigger: '.sys__pin', start: 'top top', end: '+=' + (nStages * 55) + '%',
+        pin: true, invalidateOnRefresh: true,
+        onUpdate: function (self) { sysSetStage(Math.min(nStages - 1, Math.floor(self.progress * nStages))); }
       });
     }
 
@@ -534,6 +414,7 @@
 
     return function () {
       root.classList.remove('is-pinned');
+      sysST = null;
       cleanups.forEach(function (fn) { fn(); });
     };
   });
